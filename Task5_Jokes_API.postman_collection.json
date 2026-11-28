@@ -1,0 +1,600 @@
+{
+  "info": {
+    "_postman_id": "c6d74e36-b134-46c3-8505-e9b96dc124b7",
+    "name": "Task 5 – Jokes API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60476784",
+    "_collection_link": "https://go.postman.co/collection/60476784-c6d74e36-b134-46c3-8505-e9b96dc124b7?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Lista šala",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"Lista je JSON niz sortiran opadajuće po ID-u\", function () {",
+              "    pm.expect(body).to.be.an('array');",
+              "    body.slice(1).forEach((joke, i) => pm.expect(body[i].id).to.be.greaterThan(joke.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Kreiranje šale",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"Odgovor sadrži poruku\", function () {",
+              "    pm.expect(body.message).to.be.a('string').and.not.empty;",
+              "});",
+              "pm.test(\"Vraćen je kreirani zapis sa lokalnim ID-em\", function () {",
+              "    pm.expect(body.data.id).to.be.a('number').and.greaterThan(0);",
+              "    pm.expect(body.data.type).to.eql('single');",
+              "    pm.expect(body.data.joke).to.eql(\"Programeri razumeju samo dve vrste ljudi.\");",
+              "    pm.expect(body.data.setup).to.be.null;",
+              "    pm.expect(body.data.delivery).to.be.null;",
+              "    pm.expect(body.data.created_at).to.be.a('string').and.not.empty;",
+              "    pm.collectionVariables.set('jokeId', String(body.data.id));",
+              "    pm.collectionVariables.set('jokeCreatedAt', body.data.created_at);",
+              "});",
+              "pm.test(\"Location vodi na kreiranu šalu\", function () {",
+              "    pm.expect(pm.response.headers.get('Location')).to.match(new RegExp('/api/jokes/' + body.data.id + '$'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"type\": \"single\",\n    \"joke\": \"Programeri razumeju samo dve vrste ljudi.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Čitanje kreirane šale",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"Vraćen je isti zapis\", function () {",
+              "    pm.expect(body.id).to.eql(Number(pm.collectionVariables.get('jokeId')));",
+              "    pm.expect(body.type).to.eql('single');",
+              "    pm.expect(body.joke).to.eql(\"Programeri razumeju samo dve vrste ljudi.\");",
+              "    pm.expect(body.setup).to.be.null;",
+              "    pm.expect(body.delivery).to.be.null;",
+              "    pm.expect(body.created_at).to.eql(pm.collectionVariables.get('jokeCreatedAt'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes/{{jokeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes",
+            "{{jokeId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Zamena sadržaja",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"Odgovor sadrži poruku\", function () {",
+              "    pm.expect(body.message).to.be.a('string').and.not.empty;",
+              "});",
+              "pm.test(\"Sadržaj je zamenjen i prethodno tekstualno polje je poništeno\", function () {",
+              "    pm.expect(body.data.type).to.eql(\"twopart\");",
+              "    pm.expect(body.data.joke).to.eql(null);",
+              "    pm.expect(body.data.setup).to.eql(\"Zašto je programer poneo merdevine?\");",
+              "    pm.expect(body.data.delivery).to.eql(\"Da stigne do višeg nivoa apstrakcije.\");",
+              "    pm.expect(body.data.id).to.eql(Number(pm.collectionVariables.get('jokeId')));",
+              "    pm.expect(body.data.created_at).to.eql(pm.collectionVariables.get('jokeCreatedAt'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"type\": \"twopart\",\n    \"setup\": \"Zašto je programer poneo merdevine?\",\n    \"delivery\": \"Da stigne do višeg nivoa apstrakcije.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes/{{jokeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes",
+            "{{jokeId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Izmena završetka",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"Odgovor sadrži poruku\", function () {",
+              "    pm.expect(body.message).to.be.a('string').and.not.empty;",
+              "});",
+              "pm.test(\"Završetak je izmenjen, a ostala polja su sačuvana\", function () {",
+              "    pm.expect(body.data.type).to.eql(\"twopart\");",
+              "    pm.expect(body.data.joke).to.eql(null);",
+              "    pm.expect(body.data.setup).to.eql(\"Zašto je programer poneo merdevine?\");",
+              "    pm.expect(body.data.delivery).to.eql(\"Da dohvati vrh steka.\");",
+              "    pm.expect(body.data.id).to.eql(Number(pm.collectionVariables.get('jokeId')));",
+              "    pm.expect(body.data.created_at).to.eql(pm.collectionVariables.get('jokeCreatedAt'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"delivery\": \"Da dohvati vrh steka.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes/{{jokeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes",
+            "{{jokeId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Brisanje šale",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"Odgovor sadrži poruku\", function () {",
+              "    pm.expect(body.message).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes/{{jokeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes",
+            "{{jokeId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Čitanje obrisane šale",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"JSON sadrži poruku o grešci\", function () {",
+              "    pm.expect(body.error).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes/{{jokeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes",
+            "{{jokeId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Neispravan ID",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"JSON sadrži poruku o grešci\", function () {",
+              "    pm.expect(body.error).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes/0",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes",
+            "0"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Neispravni podaci",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"JSON sadrži poruku o grešci\", function () {",
+              "    pm.expect(body.error).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"type\": \"single\",\n    \"joke\": \"   \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Filter single",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"Lista sadrži samo traženi tip i sortirana je opadajuće\", function () {",
+              "    pm.expect(body).to.be.an('array');",
+              "    body.forEach(joke => pm.expect(joke.type).to.eql('single'));",
+              "    body.slice(1).forEach((joke, i) => pm.expect(body[i].id).to.be.greaterThan(joke.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes?type=single",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes"
+          ],
+          "query": [
+            {
+              "key": "type",
+              "value": "single"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Filter twopart",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"Lista sadrži samo traženi tip i sortirana je opadajuće\", function () {",
+              "    pm.expect(body).to.be.an('array');",
+              "    body.forEach(joke => pm.expect(joke.type).to.eql('twopart'));",
+              "    body.slice(1).forEach((joke, i) => pm.expect(body[i].id).to.be.greaterThan(joke.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes?type=twopart",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes"
+          ],
+          "query": [
+            {
+              "key": "type",
+              "value": "twopart"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Neispravan filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Content-Type je application/json\", function () {",
+              "    pm.expect(pm.response.headers.get('Content-Type')).to.match(/^application\\/json\\b/i);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test(\"JSON sadrži poruku o grešci\", function () {",
+              "    pm.expect(body.error).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jokes?type=unknown",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "jokes"
+          ],
+          "query": [
+            {
+              "key": "type",
+              "value": "unknown"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost/task5_jokes"
+    },
+    {
+      "key": "jokeId",
+      "value": ""
+    },
+    {
+      "key": "jokeCreatedAt",
+      "value": ""
+    }
+  ]
+}

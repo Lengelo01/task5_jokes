@@ -1,0 +1,73 @@
+:root {
+    color-scheme: dark;
+    font-family: system-ui, sans-serif;
+    color: #e8efff;
+    background: #0a1325;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at 25% 0%, #1b3359, transparent 55rem), #0a1325;
+}
+
+main {
+    width: min(100% - 2rem, 58rem);
+    margin: 0 auto;
+    padding: clamp(2.5rem, 8vw, 5.5rem) 0 3rem;
+}
+
+.page-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #32486c;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(2.1rem, 7vw, 4rem);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+}
+
+.page-header p {
+    margin: 0.75rem 0 0;
+    color: #b3c6e5;
+}
+
+.jokes {
+    display: grid;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.joke, .notice, .empty {
+    padding: 1.15rem clamp(1rem, 4vw, 1.65rem);
+    border: 1px solid #2e4367;
+    border-radius: 0.85rem;
+    background: #111f37;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.joke p {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.joke .delivery {
+    margin-top: 0.65rem;
+    color: #a5ddfc;
+    font-weight: 600;
+}
+
+.notice {
+    border-color: #786346;
+    color: #ffe0ab;
+}
+
+.empty {
+    color: #b3c6e5;
+}

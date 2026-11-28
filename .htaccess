@@ -1,0 +1,7 @@
+Options -Indexes -MultiViews
+RewriteEngine On
+
+RewriteRule ^(?:public/)?(?:index\.php)?$ public/index.php [END]
+RewriteRule ^(?:public/)?styles\.css$ public/styles.css [END]
+RewriteRule ^(?:public/)?api(?:/.*)?$ public/api.php [END]
+RewriteRule ^ - [F]

@@ -1,0 +1,5 @@
+Options -Indexes -MultiViews
+RewriteEngine On
+
+RewriteRule ^api(?:/.*)?$ api.php [END]
+RewriteRule ^api\.php$ - [F]
